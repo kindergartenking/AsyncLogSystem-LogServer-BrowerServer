@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>异步日志云存储系统</title>
+    <style>
+        /* vibe coding 风格核心：柔和渐变背景 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+        }
+
+        /* 主容器：玻璃拟态风格 */
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 50px 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 500px;
+            width: 100%;
+        }
+
+        /* 标题：现代简约 */
+        .title {
+            text-align: center;
+            font-size: 28px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 40px;
+            letter-spacing: 1px;
+        }
+
+        /* 输入框组 */
+        .input-group {
+            margin-bottom: 25px;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            color: #555;
+            margin-bottom: 8px;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 14px 18px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 15px;
+            transition: all 0.3s ease;
+            outline: none;
+        }
+
+        .input-group input:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+        }
+
+        /* 按钮组 */
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 35px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        /* 上传按钮：主色调 */
+        .btn-upload {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-upload:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        /* 下载按钮：次色调 */
+        .btn-download {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        .btn-download:hover {
+            background: #e0e0e0;
+            transform: translateY(-2px);
+        }
+
+        /* 按钮点击效果 */
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        /* 文件选择区域 */
+        .file-input {
+            display: none;
+        }
+
+        .upload-status {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 14px;
+            display: none;
+        }
+
+        .upload-status.success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .upload-status.error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .upload-status.uploading {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: #e0e0e0;
+            border-radius: 3px;
+            margin-top: 10px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .uploaded-section {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f9f9f9;
+            border-radius: 10px;
+        }
+
+        .uploaded-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .uploaded-list {
+            list-style: none;
+        }
+
+        .uploaded-item {
+            padding: 12px;
+            background: white;
+            margin-bottom: 8px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .uploaded-item:hover {
+            background: #f0f0f0;
+        }
+
+        .uploaded-item-name {
+            flex: 1;
+            font-size: 14px;
+            color: #333;
+        }
+
+        .uploaded-item-info {
+            font-size: 12px;
+            color: #999;
+        }
+
+        .uploaded-empty {
+            text-align: center;
+            color: #999;
+            font-size: 14px;
+            padding: 20px;
+        }
+
+        .clear-uploaded-btn {
+            padding: 8px 16px;
+            background: #ff6b6b;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            margin-left: 10px;
+            transition: all 0.3s;
+        }
+
+        .clear-uploaded-btn:hover {
+            background: #ff5252;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1 class="title">异步日志云存储系统</h1>
+        
+        <div class="input-group">
+            <label for="hostname">主机名称</label>
+            <input type="text" id="hostname" placeholder="请输入主机名称，例如：ComputerAMD">
+        </div>
+        
+        <div class="input-group">
+            <label for="projectname">项目名称</label>
+            <input type="text" id="projectname" placeholder="请输入项目名称，例如：AsyncLogSystem">
+        </div>
+        
+        <div class="button-group">
+            <button class="btn btn-upload" id="uploadBtn">上传日志</button>
+            <button class="btn btn-download" id="downloadBtn">下载日志</button>
+        </div>
+        
+        <input type="file" id="fileInput" class="file-input" multiple accept=".log">
+        
+        <div id="uploadStatus" class="upload-status"></div>
+        <div class="progress-bar">
+            <div id="progressFill" class="progress-fill"></div>
+        </div>
+        
+        <div class="uploaded-section">
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 15px;">
+                <span class="uploaded-title">📤 已上传的日志</span>
+                <button class="clear-uploaded-btn" id="clearUploadedBtn">🗑️ 清空</button>
+            </div>
+            <ul class="uploaded-list" id="uploadedList">
+                <li class="uploaded-empty">暂无已上传的日志</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        const fileInput = document.getElementById('fileInput');
+        const uploadBtn = document.getElementById('uploadBtn');
+        const uploadStatus = document.getElementById('uploadStatus');
+        const progressFill = document.getElementById('progressFill');
+        const clearUploadedBtn = document.getElementById('clearUploadedBtn');
+        const uploadedList = document.getElementById('uploadedList');
+        
+        let uploadedFiles = JSON.parse(localStorage.getItem('uploadedFiles') || '[]');
+        updateUploadedList();
+        
+        uploadBtn.addEventListener('click', function() {
+            fileInput.click();
+        });
+        
+        clearUploadedBtn.addEventListener('click', clearUploadedList);
+        
+        fileInput.addEventListener('change', function(e) {
+            const files = e.target.files;
+            if (files.length === 0) return;
+            
+            const hostname = document.getElementById('hostname').value;
+            const projectname = document.getElementById('projectname').value;
+            
+            if (!hostname || !projectname) {
+                alert('请先填写主机名称和项目名称！');
+                return;
+            }
+            
+            uploadFiles(files, hostname, projectname);
+        });
+        
+        function updateUploadedList() {
+            if (uploadedFiles.length === 0) {
+                uploadedList.innerHTML = '<li class="uploaded-empty">暂无已上传的日志</li>';
+            } else {
+                uploadedList.innerHTML = '';
+                uploadedFiles.forEach(file => {
+                    const li = document.createElement('li');
+                    li.className = 'uploaded-item';
+                    li.innerHTML = '<span class="uploaded-item-name">📄 ' + file.name + '</span><span class="uploaded-item-info">' + file.hostname + '/' + file.projectname + ' - ' + file.time + '</span>';
+                    uploadedList.appendChild(li);
+                });
+            }
+        }
+        
+        function addToUploadedList(files, hostname, projectname) {
+            const now = new Date();
+            const timeStr = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0') + ' ' + String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+            files.forEach(file => {
+                uploadedFiles.push({
+                    name: file,
+                    hostname: hostname,
+                    projectname: projectname,
+                    time: timeStr
+                });
+            });
+            localStorage.setItem('uploadedFiles', JSON.stringify(uploadedFiles));
+            updateUploadedList();
+        }
+        
+        function clearUploadedList() {
+            if (confirm('确定要清空已上传列表吗？')) {
+                uploadedFiles = [];
+                localStorage.setItem('uploadedFiles', JSON.stringify(uploadedFiles));
+                updateUploadedList();
+            }
+        }
+        
+        async function uploadFiles(files, hostname, projectname) {
+            uploadStatus.style.display = 'block';
+            uploadStatus.className = 'upload-status uploading';
+            uploadStatus.textContent = '⏳ 正在上传...';
+            progressFill.style.width = '0%';
+            
+            const formData = new FormData();
+            formData.append('hostname', hostname);
+            formData.append('projectname', projectname);
+            
+            const fileNames = [];
+            for (let i = 0; i < files.length; i++) {
+                formData.append('files', files[i]);
+                fileNames.push(files[i].name);
+            }
+            
+            try {
+                const response = await fetch('/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    uploadStatus.className = 'upload-status success';
+                    uploadStatus.textContent = `✅ 上传成功！已上传 ${result.uploadedCount} 个文件`;
+                    progressFill.style.width = '100%';
+                    
+                    addToUploadedList(fileNames, hostname, projectname);
+                    
+                    setTimeout(() => {
+                        uploadStatus.style.display = 'none';
+                        progressFill.style.width = '0%';
+                        fileInput.value = '';
+                    }, 3000);
+                } else {
+                    throw new Error(result.message || '上传失败');
+                }
+            } catch (error) {
+                uploadStatus.className = 'upload-status error';
+                uploadStatus.textContent = `❌ ${error.message}`;
+                progressFill.style.width = '0%';
+            }
+        }
+
+        document.getElementById('downloadBtn').addEventListener('click', function() {
+            window.location.href = '/logs';
+        });
+    </script>
+</body>
+</html>

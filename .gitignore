@@ -1,0 +1,47 @@
+# ==================== 先排除所有编译产物和不需要的文件 ====================
+# 排除编译输出目录
+bin/
+build/
+out/
+x64/
+x86/
+Debug/
+Release/
+.vs/
+.vscode/
+cmake-build-*/
+
+# 排除可执行文件、编译中间文件
+*.exe
+*.o
+*.obj
+*.pdb
+*.ilk
+*.exp
+*.lib
+*.dll
+*.so
+*.a
+*.out
+
+# 排除日志、临时文件
+logs/
+*.log
+*.tmp
+*.temp
+
+# 排除系统缓存文件
+Thumbs.db
+.DS_Store
+
+# ==================== 再明确只允许你要的源码文件 ====================
+# 强制保留指定后缀的源码文件
+!*.h
+!*.hpp
+!*.cpp
+!*.c
+!*.ini
+# 保留项目配置文件（CMakeLists.txt 可选，如果你用CMake就保留）
+!CMakeLists.txt
+# 保留gitignore本身
+!.gitignore
